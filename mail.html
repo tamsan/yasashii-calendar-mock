@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>やさしいカレンダー — 届くメール（モック）</title>
+<meta name="claude:search" content="やさしいカレンダーというアプリから、パートナーに届くメールの見本（モック）。新しい予定・予定変更・予定取り消し・返事のお知らせの 6 通を、メールを開いたときの見え方で並べている。">
+<style>
+/* 値の正本は DESIGN.md */
+:root {
+  --paper: #ffffff; --ink: #111111; --ink-soft: #4a4a4a; --ink-faint: #8a8a8a;
+  --line: #c4c4c4; --line-strong: #111111;
+  --font: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9d9d9; font-family: var(--font); color: var(--ink); font-size: 17px; line-height: 1.6; padding: 24px; }
+.intro { max-width: 820px; margin: 0 auto 24px; font-size: 14px; color: var(--ink-soft); }
+.intro h1 { font-size: 15px; margin: 0 0 4px; color: var(--ink); }
+.grid { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 24px 40px; }
+.cap { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+.cap span { font-weight: 400; color: var(--ink-soft); display: block; }
+.mail { background: var(--paper); border: 1px solid #777; width: 390px; }
+.head { padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.head b { display: block; font-size: 17px; }
+.head .sub { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.4; }
+.body { padding: 20px 20px 28px; white-space: pre-line; }
+.body .first { margin: 28px 0 0; }
+.body .foot { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-soft); line-height: 1.7; }
+.body u { text-underline-offset: 3px; }
+.intro a { color: #1d4e9e; display: inline-block; margin-top: 8px; }
+@media (max-width: 700px) {
+  body { padding: 12px; }
+  .grid { display: block; }
+  .grid > div { margin-bottom: 24px; }
+  .mail { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>やさしいカレンダー　届くメールのモック</h1>
+  メールを開いたときの見え方です。件名に中身は書きません。本文は、日付・用事・絵文字・メッセージだけです。あいさつ・説明の文・ボタンは置きません。<br><a href="app.html">‹ アプリの画面にもどる</a>
+</div>
+<div class="grid">
+
+  <div><p class="cap">① 妻に最初に届く 1 通<span>本物の予定。1 通目だけ、下に説明が付く</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「新しい予定」のお知らせ</div></div>
+  <div class="body">1/20(水) 出張
+🙇 留守にします
+<div class="first">しんじさんが、予定をお伝えするためにこのアドレスを入れました。
+これから、予定が入るとメールが届きます。何もしなくて大丈夫です。</div><div class="foot">アプリでは、返事を書いたり、ご自分の予定を入れたりできます（パートナーの方は無料）。
+<u>App Store「やさしいカレンダー」</u>
+
+お心当たりのない方は、<u>こちらから</u>お知らせください。</div></div></div></div>
+
+  <div><p class="cap">② 新しい予定（2 通目から）<span>妻がアプリを入れていないとき</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「新しい予定」のお知らせ</div></div>
+  <div class="body">1/23(土) 同窓会
+🍺 晩ごはんは要りません
+<div class="foot">アプリでは、返事を書いたり、ご自分の予定を入れたりできます（パートナーの方は無料）。
+<u>App Store「やさしいカレンダー」</u>
+
+お心当たりのない方は、<u>こちらから</u>お知らせください。</div></div></div></div>
+
+  <div><p class="cap">③ 新しい予定<span>妻がアプリでログインを済ませたあと。下の 2 つが消える（「お心当たり」を消すかは未確定）</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「新しい予定」のお知らせ</div></div>
+  <div class="body">1/23(土) 同窓会
+🍺 晩ごはんは要りません</div></div></div>
+
+  <div><p class="cap">④ 予定変更<span>直したあとの内容だけ</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「予定変更」のお知らせ</div></div>
+  <div class="body">1/20(水) 出張（福岡）
+🙇 留守にします。晩ごはんは要りません</div></div></div>
+
+  <div><p class="cap">⑤ 予定取り消し<span>日付と用事だけ</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「予定取り消し」のお知らせ</div></div>
+  <div class="body">1/20(水) 出張</div></div></div>
+
+  <div><p class="cap">⑥ 返事<span>予定を入れた人に届く</span></p>
+  <div class="mail"><div class="head"><b>やさしいカレンダー</b><div class="sub">「返事」のお知らせ</div></div>
+  <div class="body">1/20(水) 出張
+🎁 お土産よろしく</div></div></div>
+
+</div>
+</body>
+</html>
