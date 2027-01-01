@@ -280,7 +280,7 @@ const ic = c => `<span class="ic">${c}</span>`;
 // 月の表のマスの書きこみ：1 行 3 文字。4 文字目からは「...」
 function cellTitle(t) { const a = [...t.replace('（見本）', '')]; return a.length > 3 ? esc(a.slice(0, 3).join('')) + '<i>...</i>' : esc(a.join('')); }
 const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor">${[0,45,90,135,180,225,270,315].map(a => `<rect x="10.3" y="2" width="3.4" height="3.4" transform="rotate(${a} 12 12)"/>`).join('')}<path fill-rule="evenodd" d="M12 4.4a7.6 7.6 0 1 0 0 15.2a7.6 7.6 0 0 0 0-15.2zm0 1.7a5.9 5.9 0 1 1 0 11.8a5.9 5.9 0 0 1 0-11.8zm0 2.6a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zm0 1.5a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 0 1 0-3.6z"/></g></svg>`;
-const monthCount = () => S.entries.filter(e => e.y === S.y && e.m === S.m).length;
+const dayCount = () => dayEntries(S.y, S.m, S.open).length;
 function shift(y, m, by) { const d = new Date(y, m - 1 + by, 1); return { y: d.getFullYear(), m: d.getMonth() + 1 }; }
 
 function feelRow(cur, act) {
@@ -293,7 +293,7 @@ function formHtml() {
     <div class="lb">用事</div><input class="field" id="f-title" data-bind="title" value="${esc(f.title)}" placeholder="出張、ゴルフ など" maxlength="30">
     <div class="lb">メッセージ <span id="cnt">${f.msg.length}/100</span></div>
     <textarea class="field" id="f-msg" data-bind="msg" maxlength="100" placeholder="なくても大丈夫です">${esc(f.msg)}</textarea>
-    ${!ed && monthCount() >= 20 ? `<div class="limit">用事の登録は 30 件までです。（いま ${monthCount()} 件）</div>` : ''}
+    ${!ed && dayCount() >= 20 ? `<div class="limit">用事の登録は 30 件までです。（いま ${dayCount()} 件）</div>` : ''}
     <button class="btn" data-act="save" id="save" ${f.title.trim() ? '' : 'disabled'}>${ed ? '直す' : '入れる'}</button>
     ${ed || dayEntries(S.y, S.m, S.open).length ? `<div class="under"><button class="tx" data-act="cancel-form">やめる</button></div>` : ''}
   </div></div>`;
@@ -325,7 +325,7 @@ function panelHtml() {
   let h = `<div class="panel"><div class="phead"><b>${label(S.y, S.m, S.open)}</b>${hol ? `<span class="hn">${hol}</span>` : ''}<button class="tx" data-act="close">${ic('✕')}とじる</button></div>`;
   if (S.editing !== null) return h + formHtml() + `</div>`;
   h += es.map(entryHtml).join('');
-  if (monthCount() >= 30) h += `<div class="e note">用事の登録は 30 件までです。</div>`;
+  if (dayCount() >= 30) h += `<div class="e note">用事の登録は 30 件までです。</div>`;
   else if (S.adding || es.length === 0) h += formHtml();
   else h += `<div class="addrow"><button class="tx big" data-act="add">${ic('＋')}書きたす</button></div>`;
   return h + `</div>`;
