@@ -184,6 +184,13 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
 
 /* カレンダー以外の 1 枚 */
 .page { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s6) var(--s5) var(--s8); }
+.err { margin: var(--s2) 0 0; font-size: var(--text-sub); color: var(--shu); }
+.opt { margin-top: var(--s8); padding: var(--s4); background: var(--press); }
+.opt .tx { padding: 0; font-size: var(--text-body); text-align: left; align-items: flex-start; line-height: 1.5; }
+.opt .tx .ic { flex: none; margin-top: 2px; }
+.opt p { margin: var(--s2) 0 0; font-size: var(--text-sub); color: var(--ink-soft); }
+.apple { margin: var(--s6) 0 0; border: 1px dashed var(--ink-faint); padding: var(--s4); }
+.apple p { margin: 0 0 var(--s3); font-size: var(--text-sub); }
 .page h1 { font-size: var(--text-head); margin: 0 0 var(--s4); }
 .page p { margin: 0 0 var(--s4); }
 .page .note, .page .lb, .page .row.col p { font-size: var(--text-body); }
@@ -227,6 +234,15 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
     <button data-go="set-me">設定（夫）</button>
     <button data-go="quit">やめる</button>
     <button data-go="set-pt">設定（妻）</button>
+    <h2>2 枚以上に入っている人</h2>
+    <button data-go="set-me2">設定（夫・2 枚）</button>
+    <button data-go="set-pt2">設定（妻・2 枚）</button>
+    <h2>うまくいかないとき</h2>
+    <button data-go="wrong">アドレスがまちがっているようです</button>
+    <button data-go="who-noname">呼び名が空</button>
+    <button data-go="who-blocked">送れないアドレス</button>
+    <button data-go="set-taken">変えられないアドレス</button>
+    <button data-go="now">今すぐ消す（解約がまだ）</button>
     <h2>使えるカレンダーが無いとき</h2>
     <button data-go="none">このアドレスのカレンダーは無い</button>
     <button data-go="paused">いまは共有されていません</button>
@@ -262,13 +278,22 @@ const blankForm = () => ({ emoji: '', title: '', msg: '' });
 let S = {};
 function go(scene) {
   S = { scene, viewer: 'me', sample: false, y: 2027, m: 1, open: null, adding: false, editing: null, form: blankForm(),
-        copy: null, del: null, replyTo: null, reply: { emoji: '', msg: '' }, entries: [], partner: true, paused: false, editAddr: false };
+        copy: null, del: null, replyTo: null, reply: { emoji: '', msg: '' }, entries: [], partner: true, paused: false, editAddr: false,
+        multi: false, wrong: false, editMine: false, mineErr: false, whoErr: '', cancelled: false, sheet: false };
   if (scene === 'sample') { S.sample = true; S.entries = sampleData(); }
   if (scene === 'fresh') { S.scene = 'cal'; }
   if (scene === 'me') { S.scene = 'cal'; S.entries = dailyData(); }
   if (scene === 'pt') { S.scene = 'cal'; S.viewer = 'pt'; S.entries = dailyData(); }
   if (scene === 'set-me') { S.scene = 'set'; }
   if (scene === 'set-pt') { S.scene = 'set'; S.viewer = 'pt'; }
+  if (scene === 'set-me2') { S.scene = 'set'; S.multi = true; }
+  if (scene === 'set-pt2') { S.scene = 'set'; S.viewer = 'pt'; S.multi = true; }
+  if (scene === 'set-taken') { S.scene = 'set'; S.editMine = true; S.mineErr = true; }
+  if (scene === 'wrong') { S.scene = 'cal'; S.entries = dailyData(); S.wrong = true; }
+  if (scene === 'who-noname') { S.scene = 'who'; S.whoErr = 'name'; }
+  if (scene === 'who-blocked') { S.scene = 'who'; S.whoErr = 'blocked'; }
+  if (scene === 'acct-me') { S.scene = 'acct'; S.multi = true; }
+  if (scene === 'acct-pt') { S.scene = 'acct'; S.viewer = 'pt'; S.multi = true; }
   document.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', b.dataset.go === scene));
   render();
 }
@@ -376,6 +401,7 @@ function calHtml() {
   }
   let strip = '';
   if (!S.sample && S.paused) strip = `<div class="strip"><span>いまは共有していません。</span></div>`;
+  else if (!S.sample && S.wrong && S.viewer === 'me') strip = `<div class="strip"><span>アドレスがまちがっているようです。</span><button class="tx" data-act="fix-addr">入れ直す</button></div>`;
   else if (!S.sample && !S.partner && S.viewer === 'me') strip = `<div class="strip"><span>パートナーのアドレスが、まだ入っていません。</span><button class="tx" data-act="settings">入れる</button></div>`;
   let below = '';
   if (S.open === null) {
@@ -412,10 +438,12 @@ const PAGES = {
     <p class="small" style="margin-top:16px">無料の期間が終わる 3 日前に、メールでお知らせします。やめるときは、iPhone の「設定」からいつでも解約できます。解約しないかぎり、1 年ごとに自動で続きます。</p>
     <div class="legal"><a href="#">利用規約</a><a href="#">プライバシーポリシー</a><br><a href="#">前に申し込んだことがある方（機種を替えた・入れ直した）</a></div></div>`,
   who: () => `<div class="page"><h1>はじめる前に</h1>
-    <div class="lb" style="margin-top:0">あなたの呼び名</div><input class="field" value="しんじ" maxlength="10">
+    <div class="lb" style="margin-top:0">あなたの呼び名</div><input class="field" value="${S.whoErr === 'name' ? '' : 'しんじ'}" maxlength="10">
+    ${S.whoErr === 'name' ? `<div class="err">呼び名を入れてください。パートナーに届くメールに出ます。</div>` : ''}
     <div class="lb">パートナーの呼び名</div><input class="field" placeholder="ようこ など" maxlength="10">
     <p class="note" style="margin-top:8px">どちらも本名でなくて大丈夫です。あなたの呼び名は、パートナーに届くメールに出ます。</p>
-    <div class="lb">パートナーのメールアドレス</div><input class="field" type="email" placeholder="example@example.jp">
+    <div class="lb">パートナーのメールアドレス</div><input class="field" type="email" placeholder="example@example.jp" value="${S.whoErr ? 'yoko@example.jp' : ''}">
+    ${S.whoErr === 'blocked' ? `<div class="err">このアドレスには送れません。</div>` : ''}
     <p class="note" style="margin-top:8px">パートナーにできるのは 1 人です。先にひとこと伝えておくと安心です。最初の予定を入れるまで、メールは届きません。</p>
     <button class="btn" data-go2="fresh">はじめる</button>
     <div class="under"><button class="tx" data-go2="fresh-solo">あとで</button></div></div>`,
@@ -424,7 +452,24 @@ const PAGES = {
     <p>解約しても、払ってある <b>2028年2月13日</b> までは、2 人ともそのまま使えます。その日に、予定はすべて消えます。</p>
     <p>気が変わったら、その日までいつでも取りやめられます。</p>
     <button class="btn">iPhone の「設定」をひらく</button>
-    <p style="margin-top:64px"><button class="tx shu">今すぐすべて消す</button></p></div>`,
+    <p style="margin-top:64px"><button class="tx shu" data-go2="now">このカレンダーを今すぐ消す</button></p></div>`,
+  now: () => S.cancelled ? `<div class="page"><button class="tx back" data-go2="quit">‹ やめる</button><h1>このカレンダーを今すぐ消す</h1>
+    <p>ようこさんとのカレンダーが、2 人とも見られなくなります。</p>
+    <p>払ってある <b>2028年2月13日</b> までの分は、戻りません。元には戻せません。</p>
+    <button class="btn">今すぐ消す</button>
+    <div class="under"><button class="tx" data-go2="set-me">やめる</button></div></div>` : gateHtml('quit', 'やめる'),
+  acct: () => S.viewer === 'pt' ? `<div class="page"><button class="tx back" data-go2="set-pt2">‹ 設定</button><h1>アカウントを消す</h1>
+    <p>次のカレンダーから、あなたが抜けます。</p>
+    <div class="rows"><div class="row"><span class="v">しんじさんとのカレンダー</span></div><div class="row"><span class="v">たかしさんとのカレンダー</span></div></div>
+    <p style="margin-top:24px">あなたが書いた予定と返事が消え、メールも届かなくなります。元には戻せません。</p>
+    <button class="btn">アカウントを消す</button>
+    <div class="under"><button class="tx" data-go2="set-pt2">やめる</button></div></div>`
+    : S.cancelled ? `<div class="page"><button class="tx back" data-go2="set-me2">‹ 設定</button><h1>アカウントを消す</h1>
+    <div class="rows"><div class="row"><div><span class="v">ようこさんとのカレンダー</span><span class="k">2 人とも見られなくなります。払ってある 2028年2月13日 までの分は、戻りません。</span></div></div>
+    <div class="row"><div><span class="v">かずこさんとのカレンダー</span><span class="k">あなたが抜けます。あなたが書いた予定と返事が消えます。</span></div></div></div>
+    <p style="margin-top:24px">元には戻せません。</p>
+    <button class="btn">アカウントを消す</button>
+    <div class="under"><button class="tx" data-go2="set-me2">やめる</button></div></div>` : gateHtml('set-me2', '設定'),
   none: () => `<div class="page"><h1>このメールアドレスで使えるカレンダーは、いまはありません。</h1>
     <p>以前お使いだった場合は、ご利用が終わり、予定は残っていません。アプリの不具合ではありません。</p>
     <button class="btn" data-go2="pay">新しく始める（1 か月無料）</button>
@@ -432,24 +477,41 @@ const PAGES = {
   paused: () => `<div class="page"><h1>いまは共有されていません。</h1>
     <div style="margin-top:64px"><button class="tx" data-go2="set-pt">設定</button></div></div>`,
 };
+function gateHtml(back, name) {
+  return `<div class="page"><button class="tx back" data-go2="${back}">‹ ${name}</button><h1>先に、解約をお願いします。</h1>
+    <p>解約しないまま消すと、来年も引き落とされます。</p>
+    ${S.sheet
+      ? `<div class="apple"><p>（モック：ここに、iPhone の解約の画面が出ます。Apple の画面なので、見た目はこちらでは決められません）</p>
+         <p><b>やさしいカレンダー</b><br>年 2,400 円　次の更新：2028年2月13日</p>
+         <button class="btn" style="margin-top:0" data-act="cancelled">解約する</button></div>`
+      : `<button class="btn" data-act="sheet">解約の画面をひらく</button>`}</div>`;
+}
+function mineRow(addr) {
+  return `<div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">${addr}</span></div><button class="tx" data-act="mine">直す</button></div>` +
+    (S.editMine ? `<div class="row col" style="border-bottom:2px solid var(--line-strong)"><input class="field" type="email" placeholder="新しいメールアドレス" value="${S.mineErr ? 'shinji.t@example.jp' : ''}">
+      ${S.mineErr ? `<div class="err">このアドレスには変えられません。</div>` : ''}<button class="btn" style="margin-top:12px">数字を送る</button></div>` : '');
+}
 function setHtml() {
+  const all = go2 => S.multi ? `<p style="margin-top:48px"><button class="tx shu" data-go2="${go2}">アカウントを消す</button></p>` : '';
+  const opt = price => `<div class="opt"><button class="tx">${ic('＋')}他の大事な人（ご家族など）とのカレンダーを作る</button><p>${price}</p></div>`;
+  const which = name => S.multi ? `<p class="small">（モック：2 枚に入っている人が、${name}さんとのカレンダーを開いているとき）</p>` : '';
   const legal = `<div class="legal"><a href="#">利用規約</a><a href="#">プライバシーポリシー</a><a href="#">約束のページ</a><br>運営：株式会社 TAM</div>`;
-  if (S.viewer === 'pt') return `<div class="page"><button class="tx back" data-go2="pt">‹ カレンダー</button><h1>設定</h1>
-    <div class="rows"><div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">yoko@example.jp</span></div><button class="tx">直す</button></div>
-    <div class="row col"><button class="tx">カレンダーを足す</button><p>ご自分のカレンダーを持てます。1 か月無料。その後は年 2,400 円です。</p></div>
-    <div class="row col"><button class="tx shu">アカウントを消す</button><p>あなたが書いた予定と返事が消え、メールも届かなくなります。</p></div></div>${legal}</div>`;
-  return `<div class="page"><button class="tx back" data-go2="me">‹ カレンダー</button><h1>設定</h1>
+  if (S.viewer === 'pt') return `<div class="page"><button class="tx back" data-go2="pt">‹ カレンダー</button><h1>設定</h1>${which('しんじ')}
+    <div class="rows">${mineRow('yoko@example.jp')}
+    ${S.multi
+      ? `<div class="row col"><button class="tx">このカレンダーから抜ける</button><p>このカレンダーだけ、あなたが書いた予定と返事が消え、メールが止まります。ほかのカレンダーはそのままです。</p></div>`
+      : `<div class="row col"><button class="tx shu">アカウントを消す</button><p>あなたが書いた予定と返事が消え、メールも届かなくなります。</p></div>`}</div>${all('acct-pt')}${opt('1 か月無料。その後は年 2,400 円です。')}${legal}</div>`;
+  return `<div class="page"><button class="tx back" data-go2="me">‹ カレンダー</button><h1>設定</h1>${which('ようこ')}
     <div class="rows">
-    <div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">shinji@example.jp</span></div><button class="tx">直す</button></div>
+    ${mineRow('shinji@example.jp')}
     <div class="row"><div><span class="k">あなたの呼び名</span><span class="v">しんじ</span></div><button class="tx">直す</button></div>
     <div class="row"><div><span class="k">パートナーの呼び名</span><span class="v">ようこ</span></div><button class="tx">直す</button></div>
-    <div class="row"><div><span class="k">パートナーのメールアドレス</span><span class="v">yoko@example.jp</span></div><button class="tx" data-act="addr">直す</button></div>
-    ${S.editAddr ? `<div class="row col" style="border-bottom:2px solid var(--line-strong)"><p style="margin:0 0 8px;color:var(--ink)">アドレスが変わったときに直す欄です。別の方と使うときは、先に「やめる」から、すべて消してください。</p><input class="field" type="email" value="yoko@example.jp"><button class="btn" style="margin-top:12px" data-act="addr">直す</button></div>` : ''}
+    <div class="row"><div><span class="k">パートナーのメールアドレス</span><span class="v">${S.wrong ? '入っていません' : 'yoko@example.jp'}</span></div><button class="tx" data-act="addr">直す</button></div>
+    ${S.editAddr ? `<div class="row col" style="border-bottom:2px solid var(--line-strong)"><p style="margin:0 0 8px;color:var(--ink)">アドレスが変わったときに直す欄です。別の方と使うときは、先に「やめる」から、すべて消してください。</p><input class="field" type="email" value="${S.wrong ? '' : 'yoko@example.jp'}"><button class="btn" style="margin-top:12px" data-act="addr">直す</button></div>` : ''}
     <div class="row col">${S.paused
       ? `<button class="tx" data-act="pause">もう一度共有する</button><p>いまは共有していません。パートナーにメールは届かず、パートナーはカレンダーを開けません。予定と返事は残っています。</p>`
       : `<button class="tx" data-act="pause">共有を止める</button><p>パートナーにメールが届かなくなり、パートナーはカレンダーを開けなくなります。あなたはそのまま使えます。いつでも戻せます。</p>`}</div>
-    <div class="row col"><button class="tx">カレンダーを足す</button><p>ほかの方との 1 枚を、別に持てます。2 枚目からは年 1,200 円です。</p></div>
-    <div class="row col"><button class="tx" data-go2="quit">やめる</button></div></div>${legal}</div>`;
+    <div class="row col"><button class="tx" data-go2="quit">やめる</button></div></div>${all('acct-me')}${opt('2 枚目からは年 1,200 円です。')}${legal}</div>`;
 }
 function render() {
   const el = document.getElementById('screen'), keep = el.querySelector('.feel');
@@ -507,6 +569,10 @@ screen.addEventListener('click', e => {
   else if (a === 'start') return go('email');
   else if (a === 'settings') { if (S.sample) return; return go(S.viewer === 'pt' ? 'set-pt' : 'set-me'); }
   else if (a === 'addr') S.editAddr = !S.editAddr;
+  else if (a === 'mine') { S.editMine = !S.editMine; S.mineErr = false; }
+  else if (a === 'cancelled') S.cancelled = true;
+  else if (a === 'sheet') S.sheet = true;
+  else if (a === 'fix-addr') { go('set-me'); S.wrong = true; S.editAddr = true; }
   else if (a === 'pause') S.paused = !S.paused;
   render();
 });
