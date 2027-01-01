@@ -505,10 +505,10 @@ screen.addEventListener('click', e => {
   else if (a === 'pause') S.paused = !S.paused;
   render();
 });
-// 窓が低いときは、スクロールせずに全体が見えるように縮める
+// パソコンでは、窓が低いときに全体が見えるように縮める。スマホでは横幅いっぱいに出す（下が切れたら縦に送る）
 function fit() {
   const ph = document.getElementById('phone');
-  ph.style.zoom = small() ? Math.min(window.innerWidth / 393, (window.innerHeight - 34) / 764) : Math.min(1, (window.innerHeight - 34) / 852);
+  ph.style.zoom = small() ? window.innerWidth / 393 : Math.min(1, (window.innerHeight - 34) / 852);
 }
 window.addEventListener('resize', fit); window.addEventListener('load', fit); window.addEventListener('orientationchange', fit);
 if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
