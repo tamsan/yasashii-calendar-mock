@@ -412,8 +412,8 @@ const PAGES = {
     <p class="small" style="margin-top:16px">無料の期間が終わる 3 日前に、メールでお知らせします。やめるときは、iPhone の「設定」からいつでも解約できます。解約しないかぎり、1 年ごとに自動で続きます。</p>
     <div class="legal"><a href="#">利用規約</a><a href="#">プライバシーポリシー</a><br><a href="#">前に申し込んだことがある方（機種を替えた・入れ直した）</a></div></div>`,
   who: () => `<div class="page"><h1>はじめる前に</h1>
-    <div class="lb" style="margin-top:0">あなたの呼び名</div><input class="field" value="しんじ">
-    <div class="lb">パートナーの呼び名</div><input class="field" placeholder="ようこ など">
+    <div class="lb" style="margin-top:0">あなたの呼び名</div><input class="field" value="しんじ" maxlength="10">
+    <div class="lb">パートナーの呼び名</div><input class="field" placeholder="ようこ など" maxlength="10">
     <p class="note" style="margin-top:8px">どちらも本名でなくて大丈夫です。あなたの呼び名は、パートナーに届くメールに出ます。</p>
     <div class="lb">パートナーのメールアドレス</div><input class="field" type="email" placeholder="example@example.jp">
     <p class="note" style="margin-top:8px">パートナーにできるのは 1 人です。先にひとこと伝えておくと安心です。最初の予定を入れるまで、メールは届きません。</p>
@@ -435,10 +435,12 @@ const PAGES = {
 function setHtml() {
   const legal = `<div class="legal"><a href="#">利用規約</a><a href="#">プライバシーポリシー</a><a href="#">約束のページ</a><br>運営：株式会社 TAM</div>`;
   if (S.viewer === 'pt') return `<div class="page"><button class="tx back" data-go2="pt">‹ カレンダー</button><h1>設定</h1>
-    <div class="rows"><div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">yoko@example.jp</span></div></div>
+    <div class="rows"><div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">yoko@example.jp</span></div><button class="tx">直す</button></div>
+    <div class="row col"><button class="tx">カレンダーを足す</button><p>ご自分のカレンダーを持てます。1 か月無料。その後は年 2,400 円です。</p></div>
     <div class="row col"><button class="tx shu">アカウントを消す</button><p>あなたが書いた予定と返事が消え、メールも届かなくなります。</p></div></div>${legal}</div>`;
   return `<div class="page"><button class="tx back" data-go2="me">‹ カレンダー</button><h1>設定</h1>
     <div class="rows">
+    <div class="row"><div><span class="k">あなたのメールアドレス</span><span class="v">shinji@example.jp</span></div><button class="tx">直す</button></div>
     <div class="row"><div><span class="k">あなたの呼び名</span><span class="v">しんじ</span></div><button class="tx">直す</button></div>
     <div class="row"><div><span class="k">パートナーの呼び名</span><span class="v">ようこ</span></div><button class="tx">直す</button></div>
     <div class="row"><div><span class="k">パートナーのメールアドレス</span><span class="v">yoko@example.jp</span></div><button class="tx" data-act="addr">直す</button></div>
