@@ -193,6 +193,7 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
 .page .btn { margin-top: var(--s6); }
 .page .under { text-align: center; margin-top: var(--s2); }
 .back { display: flex; margin: 0 0 var(--s3); padding: 8px 0; }
+.field.code { height: 64px; font-size: 32px; font-weight: 700; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
 .price { border-top: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); padding: var(--s4) 0; margin: var(--s6) 0 0; }
 .price b { font-size: 28px; line-height: 1.3; display: block; }
 .rows { border-top: 2px solid var(--line-strong); margin-top: var(--s4); }
@@ -216,7 +217,7 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
     <h2>はじめて開く（夫）</h2>
     <button data-go="sample">① 見本のカレンダー</button>
     <button data-go="email">② メールアドレス</button>
-    <button data-go="sent">③ メールを送りました</button>
+    <button data-go="sent">③ 数字を入れる</button>
     <button data-go="pay">④ 申し込み</button>
     <button data-go="who">⑤ 呼び名とパートナー</button>
     <button data-go="fresh">⑥ まっさらなカレンダー</button>
@@ -395,12 +396,14 @@ function calHtml() {
 const PAGES = {
   email: () => `<div class="page"><h1>メールアドレス</h1>
     <input class="field" type="email" placeholder="example@example.jp" value="shinji@example.jp">
-    <p class="note" style="margin-top:12px">パスワードは要りません。届いたメールのリンクを押すと、はじまります。</p>
-    <button class="btn" data-go2="sent">メールを送る</button></div>`,
-  sent: () => `<div class="page"><h1>メールを送りました</h1>
-    <p><b>shinji@example.jp</b></p><p>届いたメールのリンクを押してください。</p>
-    <div><button class="tx" data-go2="email">アドレスを直す</button>　<button class="tx">もう一度送る</button></div>
-    <p class="small" style="margin-top:48px">（モック）メールのリンクを押した、として <button class="tx" data-go2="pay">次へ進む</button></p></div>`,
+    <p class="note" style="margin-top:12px">パスワードは要りません。メールに 6 桁の数字が届きます。</p>
+    <button class="btn" data-go2="sent">数字を送る</button></div>`,
+  sent: () => `<div class="page"><h1>メールに届いた数字</h1>
+    <p><b>shinji@example.jp</b> に、6 桁の数字を送りました。</p>
+    <input class="field code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+    <button class="btn" data-go2="pay">入る</button>
+    <div style="margin-top:16px"><button class="tx" data-go2="email">アドレスを直す</button>　<button class="tx">もう一度送る</button></div>
+    <p class="small" style="margin-top:32px">（モックでは、何も入れなくても「入る」で進めます）</p></div>`,
   pay: () => `<div class="page"><h1>やさしいカレンダー</h1>
     <p>ご夫婦・恋人・親子など、大事な方へ気づかいを送る、2 人だけでゆるっと使うカレンダーです。</p>
     <p>予定を入れると、パートナーにメールで届きます。パートナーの方は、ずっと無料です。</p>
