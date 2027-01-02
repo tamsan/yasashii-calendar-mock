@@ -107,14 +107,13 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
 .cell.out .num { color: var(--line); font-weight: 400; }
 .cell.today { background: var(--press); }
 .cell .hn { flex: none; margin-top: -1.5px; font-size: 10px; line-height: 12px; height: 12px; color: var(--shu); white-space: nowrap; overflow: hidden; padding-left: 2px; letter-spacing: -0.5px; }
-.cell .n { display: block; font-size: var(--text-cell); line-height: 14px; height: 14px; flex: none; margin-top: 8.5px; white-space: nowrap; overflow: hidden; padding-left: 1px; }
-.cell .num + .n { margin-top: 6.6px; }
-.cell.hol .n { margin-top: 5.6px; }
-.cell.hol .hn + .n { margin-top: 4.8px; }
+.cell .n { display: block; font-size: var(--text-cell); line-height: 14px; height: 14px; flex: none; white-space: nowrap; overflow: hidden; padding-left: 1px; }
+.cell .ns { flex: 1; min-height: 0; margin-top: -1.9px; display: flex; flex-direction: column; justify-content: space-evenly; }
+.cell.hol .ns { margin-top: -0.8px; }
 .cell .n.other { color: var(--pen); }
 .cell .n i { font-style: normal; font-size: 10px; letter-spacing: -0.5px; }
 .weeks.has-open .cell { justify-content: center; }
-.weeks.has-open .cell .n, .weeks.has-open .cell .hn { display: none; }
+.weeks.has-open .cell .ns, .weeks.has-open .cell .hn { display: none; }
 .cell.sel { outline: 2px solid var(--line-strong); outline-offset: -2px; background: var(--paper); }
 
 /* 開いたマス */
@@ -276,6 +275,8 @@ const dailyData = () => sampleData().map(e => ({ ...e, title: e.title.replace('�
   { id: 7, y: 2027, m: 1, d: 20, who: 'me', emoji: '🙇', title: 'ゴルフ', msg: '帰りは夜になります', reply: null },
   { id: 8, y: 2027, m: 1, d: 20, who: 'pt', emoji: '', title: '美容院', msg: '', reply: null },
   { id: 9, y: 2027, m: 1, d: 20, who: 'me', emoji: '', title: '町内会の集まり', msg: '', reply: null },
+  { id: 10, y: 2027, m: 1, d: 27, who: 'me', emoji: '', title: '歯医者', msg: '', reply: null },
+  { id: 11, y: 2027, m: 1, d: 11, who: 'pt', emoji: '', title: '買い物', msg: '', reply: null },
 ]);
 const blankForm = () => ({ emoji: '', title: '', msg: '' });
 let S = {};
@@ -398,7 +399,7 @@ function calHtml() {
       const stick = (es.find(e => e.emoji) || {}).emoji || '';
       cells += `<button class="${cls}" data-act="day" data-d="${d}"><span class="num">${d}${stick ? `<em>${stick}</em>` : ''}</span>` +
         (hol ? `<span class="hn">${hol}</span>` : '') +
-        es.slice(0, 3).map(e => `<span class="n ${ink(e.who)}">${cellTitle(e.title)}</span>`).join('') + `</button>`;
+        (es.length ? `<span class="ns">` + es.slice(0, 3).map(e => `<span class="n ${ink(e.who)}">${cellTitle(e.title)}</span>`).join('') + `</span>` : '') + `</button>`;
     }
     weeks += `<div class="week">${cells}</div>` + (hasOpen ? panelHtml() : '');
   }
