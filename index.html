@@ -107,7 +107,7 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
 .cell.out .num { color: var(--line); font-weight: 400; }
 .cell.today { background: var(--press); }
 .cell .hn { font-size: 10px; line-height: 15px; height: 15px; color: var(--shu); white-space: nowrap; overflow: hidden; padding-left: 2px; letter-spacing: -0.5px; }
-.cell .n { display: block; font-size: var(--text-cell); line-height: 15px; height: 15px; white-space: nowrap; overflow: hidden; padding-left: 1px; }
+.cell .n { display: block; font-size: var(--text-cell); line-height: 20px; height: 20px; white-space: nowrap; overflow: hidden; padding-left: 1px; }
 .cell .n.other { color: var(--pen); }
 .cell .n i { font-style: normal; font-size: 10px; letter-spacing: -0.5px; }
 .weeks.has-open .cell { justify-content: center; }
@@ -395,7 +395,7 @@ function calHtml() {
       const stick = (es.find(e => e.emoji) || {}).emoji || '';
       cells += `<button class="${cls}" data-act="day" data-d="${d}"><span class="num">${d}${stick ? `<em>${stick}</em>` : ''}</span>` +
         (hol ? `<span class="hn">${hol}</span>` : '') +
-        es.slice(0, hol ? 4 : 5).map(e => `<span class="n ${ink(e.who)}">${cellTitle(e.title)}</span>`).join('') + `</button>`;
+        es.slice(0, 3).map(e => `<span class="n ${ink(e.who)}">${cellTitle(e.title)}</span>`).join('') + `</button>`;
     }
     weeks += `<div class="week">${cells}</div>` + (hasOpen ? panelHtml() : '');
   }
