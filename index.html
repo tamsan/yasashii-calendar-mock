@@ -106,8 +106,11 @@ textarea.field { height: 76px; padding: var(--s3); resize: none; line-height: 1.
 .cell.out:active { background: var(--paper); }
 .cell.out .num { color: var(--line); font-weight: 400; }
 .cell.today { background: var(--press); }
-.cell .hn { font-size: 10px; line-height: 15px; height: 15px; color: var(--shu); white-space: nowrap; overflow: hidden; padding-left: 2px; letter-spacing: -0.5px; }
-.cell .n { display: block; font-size: var(--text-cell); line-height: 20px; height: 20px; white-space: nowrap; overflow: hidden; padding-left: 1px; }
+.cell .hn { flex: none; margin-top: -1.5px; font-size: 10px; line-height: 12px; height: 12px; color: var(--shu); white-space: nowrap; overflow: hidden; padding-left: 2px; letter-spacing: -0.5px; }
+.cell .n { display: block; font-size: var(--text-cell); line-height: 14px; height: 14px; flex: none; margin-top: 8.5px; white-space: nowrap; overflow: hidden; padding-left: 1px; }
+.cell .num + .n { margin-top: 6.6px; }
+.cell.hol .n { margin-top: 5.6px; }
+.cell.hol .hn + .n { margin-top: 4.8px; }
 .cell .n.other { color: var(--pen); }
 .cell .n i { font-style: normal; font-size: 10px; letter-spacing: -0.5px; }
 .weeks.has-open .cell { justify-content: center; }
